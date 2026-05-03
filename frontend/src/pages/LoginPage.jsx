@@ -37,7 +37,11 @@ export default function LoginPage() {
       }
       navigate('/dashboard');
     } catch (err) {
-      setError(err.response?.data?.message || 'Something went wrong.');
+      if (err.code === 'ERR_NETWORK' || err.message === 'Network Error') {
+        setError('Cannot connect to the server. Is the backend running?');
+      } else {
+        setError(err.response?.data?.message || 'Something went wrong.');
+      }
     } finally {
       setLoading(false);
     }

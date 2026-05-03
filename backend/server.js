@@ -73,8 +73,25 @@ async function connectDB() {
   }
 
   mongoose.connect(uri)
-    .then(() => {
+    .then(async () => {
       console.log('✅ Connected to MongoDB');
+      
+      // Seed Demo User for memory database
+      if (uri.includes('127.0.0.1') || uri.includes('localhost') || uri.includes('mongodb-memory-server')) {
+        const User = require('./src/models/User');
+        const existingAdmin = await User.findOne({ email: 'admin@demo.com' });
+        if (!existingAdmin) {
+          await User.create({
+            name: 'Demo Admin',
+            email: 'admin@demo.com',
+            password: 'demo1234',
+            role: 'admin',
+            department: 'Administration'
+          });
+          console.log('🌱 Seeded Demo User: admin@demo.com / demo1234');
+        }
+      }
+
       app.listen(PORT, () => {
         console.log(`🚀 Server running on port ${PORT}`);
       });
